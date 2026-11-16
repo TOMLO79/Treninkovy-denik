@@ -1353,9 +1353,13 @@ function migrateV1Record(r){
   return { id:r.id||Date.now(), meta:r.meta||{}, suunto:r.suunto||{}, run:r.run||{}, data, recordManual:!!r.recordManual };
 }
 
+/* sleepAutoDate: datum, pro které byl spánek v rozepsaném záznamu doplněn automaticky (ne ručně) */
+let sleepAutoDate = null;
+const SLEEP_META_KEYS = ["sleepFrom","sleepTo","sleep","fatigue","sleepNote"];
 function blankRecord(){
   const r = blankRecordRaw();
   prefillSleepFromLog(r);
+  sleepAutoDate = SLEEP_META_KEYS.some(k=> r.meta[k] && String(r.meta[k]).trim()!=="") ? r.meta.date : null;
   return r;
 }
 function blankRecordRaw(){
@@ -1476,7 +1480,7 @@ function prefillSleepFromLog(rec){
   const e = matches[matches.length-1];
   const m = rec.meta; let changed = false;
   const empty = v => v===undefined || v===null || String(v).trim()==="";
-  if(e.from && e.to && empty(m.sleepFrom) && empty(m.sleepTo)){ m.sleepFrom = e.from.replace(":",""); m.sleepTo = e.to.replace(":",""); changed = true; }
+  if(e.from && e.to && empty(m.sleepFrom) && empty(m.sleepTo) && empty(m.sleep)){ m.sleepFrom = e.from.replace(":",""); m.sleepTo = e.to.replace(":",""); changed = true; }
   if(e.hours!=null && empty(m.sleep)){ m.sleep = String(e.hours); changed = true; }
   if(e.quality!=null && empty(m.fatigue)){ m.fatigue = String(e.quality); changed = true; }
   if(e.note && empty(m.sleepNote)){ m.sleepNote = e.note; changed = true; }
@@ -2431,12 +2435,22 @@ function buildSuuntoGrid(){
         data-group="suunto" data-key="${f.k}" oninput="onMetaInput('suunto','${f.k}',this.value)"></div>`).join("");
 }
 function onMetaInput(group,key,val){
+  const oldVal = current[group][key];
   current[group][key] = val;
+  if(group==="meta" && SLEEP_META_KEYS.includes(key)) sleepAutoDate = null;
   if(group==="meta" && (key==="sleepFrom" || key==="sleepTo")){
     const d = sleepDuration(current.meta.sleepFrom, current.meta.sleepTo);
     if(d!=null){ current.meta.sleep = String(d); const el = document.querySelector('input[data-group="meta"][data-key="sleep"]'); if(el) el.value = String(d); }
   }
-  if(group==="meta" && key==="date"){ if(prefillSleepFromLog(current)) refreshHeaderSleepInputs(); }
+  if(group==="meta" && key==="date"){
+    // spánek doplněný automaticky pro původní datum patří jinému dni → smazat a načíst ten správný (nebo nechat prázdný)
+    if(sleepAutoDate && sleepAutoDate===oldVal){
+      SLEEP_META_KEYS.forEach(k=>{ current.meta[k] = ""; });
+      prefillSleepFromLog(current);
+      sleepAutoDate = SLEEP_META_KEYS.some(k=> current.meta[k] && String(current.meta[k]).trim()!=="") ? val : null;
+      refreshHeaderSleepInputs();
+    } else if(prefillSleepFromLog(current)) refreshHeaderSleepInputs();
+  }
   updateDial(); updateDots();
   if(group==="meta" && key==="weight"){ updateSummaryDynamic(); renderSportSections(); }
 }
@@ -2918,7 +2932,7 @@ function deleteCurrent(){
 }
 function loadRecord(id){
   const r = records.find(r=>r.id===id); if(!r) return;
-  current = JSON.parse(JSON.stringify(r));
+  current = JSON.parse(JSON.stringify(r)); sleepAutoDate = null;
   ensureSetLogs(current);
   backfillSetLogsFromData(current);
   CONFIG.groups.forEach(g=> g.exercises.forEach(ex=> ensureExerciseData(current, ex)));
@@ -4066,7 +4080,7 @@ function importBackupFile(inputEl){
 /* ============================================================
    ÚVODNÍ OBRAZOVKA — dlaždice + uživatelské grafy
    ============================================================ */
-const APP_VERSION = "2026-11-13 · dočasné oblíbené";
+const APP_VERSION = "2026-11-16 · oprava spánku při změně data";
 const HOME_KEY = "trenink_home_v1";
 const HOME_TILES = [
   { tab:"form",    ic:"✍️", t:"Zápis",      s:"Rozepsaný záznam" },
