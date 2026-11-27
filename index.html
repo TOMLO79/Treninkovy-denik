@@ -307,6 +307,10 @@
   .home-tile .ic{font-size:1.6rem;flex:none;}
   .home-tile .t{display:block;font-weight:800;font-size:0.9rem;}
   .home-tile .s{display:block;font-size:0.66rem;color:var(--muted);margin-top:2px;line-height:1.3;}
+  .ring-box{margin-top:12px;padding:10px 12px;border:1px dashed var(--border);border-radius:12px;}
+  .ring-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:0.82rem;}
+  .home-tile-sleep{background:#6c5ce7;border-color:#6c5ce7;color:#fff;}
+  .home-tile-sleep .s{color:#ffffffcc;}
   .home-tile-new{grid-column:1 / -1;background:var(--accent);border-color:var(--accent);color:#140900;}
   .home-tile-new .s{color:#140900aa;}
   .home-tile-new .ic{font-weight:800;}
@@ -647,9 +651,22 @@
             <div class="field"><label>Vstal (do)</label><input type="text" inputmode="numeric" id="sleepTo" placeholder="0550" oninput="sleepCalcInto('sleepFrom','sleepTo','sleepHours')"></div>
           </div>
           <div class="section-note" style="margin-top:4px">Čas zadej bez dvojtečky, např. 2230 a 0550 → 22:30 až 5:50 (7,3 h). Hodiny se dopočítají samy, jdou ale zadat i ručně.</div>
+          <div class="ring-box">
+            <div class="ring-head"><span>💍 Data z prstenu</span>
+              <button type="button" class="btn-mini" onclick="document.getElementById('ringShot').click()">📷 Načíst ze screenshotu</button>
+              <input type="file" id="ringShot" accept="image/*" style="display:none" onchange="ringImportScreenshot(this)">
+            </div>
+            <div class="section-note" id="ringStatus" style="margin-top:2px">Screenshot obrazovky „Skóre spánku“ z RingConn — appka z něj čísla přečte sama (obrázek nikam neodchází).</div>
+            <div class="bodylog-metric-grid" style="margin-top:6px">
+              <div class="field"><label>Spánkový tep (bpm)</label><input type="number" inputmode="numeric" id="sleepHr" placeholder="49"></div>
+              <div class="field"><label>HRV (ms)</label><input type="number" inputmode="numeric" id="sleepHrv" placeholder="46"></div>
+              <div class="field"><label>Účinnost (%)</label><input type="number" inputmode="numeric" id="sleepEff" placeholder="87"></div>
+              <div class="field"><label>Teplota – odchylka (°C)</label><input type="text" inputmode="decimal" id="sleepTempDev" placeholder="0,0"></div>
+            </div>
+          </div>
           <div class="field" style="margin-top:10px"><label>Únava / odpočatost (1 = zničený, 10 = odpočatý)</label><input type="number" step="1" min="1" max="10" inputmode="numeric" id="sleepQuality" placeholder="1 = zničený · 10 = odpočatý"></div>
           <div class="field"><label>Poznámka</label><input type="text" id="sleepNote" placeholder="volitelné, např. brzy vstal"></div>
-          <button type="button" class="btn btn-save" style="width:100%;margin-top:10px" onclick="addSleepEntry()"><span class="ic">💾</span>Přidat záznam</button>
+          <button type="button" class="btn btn-save" style="width:100%;margin-top:10px" onclick="addSleepEntry()"><span class="ic">💾</span>Uložit spánek</button>
         </div>
         <canvas id="chartSleep" height="190" style="margin-top:16px;display:none"></canvas>
         <div id="sleepList" style="margin-top:14px"></div>
@@ -762,7 +779,7 @@
       <p class="help-p">Výška, datum narození, pohlaví, klidová TF — appka z toho spočítá věk, BMI (s pásmy podváha/normální/nadváha/obezita), BMR, odhad denní kalorické potřeby a tréninkové zóny tepové frekvence. Váha se bere automaticky z posledního tréninku.</p>
       <p class="help-p"><b>📏 Tělesné míry a fotky</b> — nezávislý periodický log (nemusíš vyplňovat každý trénink, stačí třeba jednou za 1–2 týdny). Zapíšeš obvody (pas, hrudník, paže, stehno, boky) a/nebo přidáš fotky postavy — jeden záznam může mít víc fotek najednou (např. zezadu/zboku/zepředu), appka je sama zmenší a zkomprimuje, ať zbytečně nezabírají místo. Dole vidíš graf vývoje obvodů a chronologický seznam všech záznamů s náhledy fotek (klepnutím na náhled se otevře na celou obrazovku, křížkem u fotky smažeš jen tu jednu fotku). Tužtičkou ✏️ u záznamu jde kdykoliv zpětně opravit datum, míry i poznámku, fotky přitom zůstanou — nemusíš kvůli překlepu mazat celý záznam. Pozor: appka data ukládá jen v telefonu (localStorage), který má omezenou kapacitu — pokud by nešlo uložit další fotku, appka tě na to upozorní; pomůže smazat pár starších fotek nebo použít Zálohu (viz níže), která fotky/míry taky obsahuje.</p>
       <p class="help-p"><b>🩺 Tlak a tep</b> — samostatný log, oddělený od Tělesných měr, protože se měří jinak často (klidně víckrát denně) a je u něj důležitý i přesný čas, ne jen datum. Tlačítko "🕒 Nyní" rovnou vyplní aktuální datum i čas, ať to nemusíš přepisovat ručně — datum/čas si ale klidně uprav, pokud zapisuješ zpětně. Zapíšeš systolu, diastolu a/nebo tep — stačí i jen některé z nich. Měř ideálně vždy ve stejnou dobu a v klidu (ne hned po tréninku), ať je trend mezi měřeními srovnatelný. Graf i tužtička na zpětnou editaci fungují stejně jako u Tělesných měr.</p>
-      <p class="help-p"><b>😴 Spánek</b> — samostatný denní log, nezávislý na tréninku. Rozdíl oproti "Spánek" v Hlavičce tréninku: appka teď u zápisu spánku k tréninku počítá s tím, že to je "kolik jsi spal před tímhle konkrétním cvičením" — pokud ale den vynecháš (a chceš třeba schválně vyspat), do tréninkového deníku se ten den nic nezapíše. Tenhle nový blok je na to, abys spánek zapisoval úplně každý den, ať cvičíš, nebo ne. Čas spánku můžeš zadat třemi způsoby: rovnou hodiny (např. 6,5 — s čárkou), nebo čas Usnul (od) a Vstal (do) bez dvojtečky, např. 2230 a 0550 → appka zobrazí 22:30–5:50 a hodiny si dopočítá sama (7,3 h, zaokrouhleno na desetinu). Zapisuješ vždy ráno: "od" bere jako večer před (nebo brzy ráno téhož dne, např. 0030), "do" jako dnešní ráno. Dopočtené hodiny můžeš ještě ručně přepsat. Kromě hodin appka umí i subjektivní únavu/odpočatost (1 = zničený, 10 = plně odpočatý — stejná škála jako v Hlavičce tréninku) — hodiny a odpočatost spolu nemusí souviset (7 hodin přerušovaného spánku může být horší než 6 hodin v kuse), takže je dobré sledovat obojí zvlášť. V grafu jsou hodiny jako sloupce (červená pod 6h, žlutá 6–7h, zelená 7h+) a odpočatost jako fialová přerušovaná čára navrch. Záznamy se sem zakládají i samy z Hlavičky tréninku (viz Hlavička) — a funguje to i opačně: když už je spánek pro dané datum zapsaný tady, Hlavička tréninku si ho (Usnul/Vstal, hodiny, odpočatost, poznámku) sama načte, ale jen do prázdných polí, nic ti nepřepíše.</p>
+      <p class="help-p"><b>😴 Spánek</b> — samostatný denní log, nezávislý na tréninku. Rozdíl oproti "Spánek" v Hlavičce tréninku: appka teď u zápisu spánku k tréninku počítá s tím, že to je "kolik jsi spal před tímhle konkrétním cvičením" — pokud ale den vynecháš (a chceš třeba schválně vyspat), do tréninkového deníku se ten den nic nezapíše. Tenhle nový blok je na to, abys spánek zapisoval úplně každý den, ať cvičíš, nebo ne. <b>Rychlý zápis:</b> na úvodní obrazovce je fialová dlaždice "😴 Spánek" — otevře rovnou formulář spánku na dnešek a ukazuje, jestli už je dnešek zapsaný. <b>Data z prstenu:</b> v RingConn si udělej screenshot obrazovky "Skóre spánku" a v appce dej "📷 Načíst ze screenshotu" — appka sama přečte spánkový tep, HRV, účinnost, odchylku teploty a prospaný čas (čtení textu běží přímo v telefonu, obrázek nikam neodchází; poprvé je potřeba internet na stažení čtečky). Hodnoty zkontroluj, doplň ručně čas Usnul/Vstal a odpočatost a ulož. Prospaný čas z prstenu má přednost před časem v posteli spočítaným z od–do. Na jeden den je vždy jeden záznam — druhé uložení ho jen doplní. Graf "HRV a spánkový tep" si můžeš přidat na úvodní obrazovku (➕ Přidat graf). Čas spánku můžeš zadat třemi způsoby: rovnou hodiny (např. 6,5 — s čárkou), nebo čas Usnul (od) a Vstal (do) bez dvojtečky, např. 2230 a 0550 → appka zobrazí 22:30–5:50 a hodiny si dopočítá sama (7,3 h, zaokrouhleno na desetinu). Zapisuješ vždy ráno: "od" bere jako večer před (nebo brzy ráno téhož dne, např. 0030), "do" jako dnešní ráno. Dopočtené hodiny můžeš ještě ručně přepsat. Kromě hodin appka umí i subjektivní únavu/odpočatost (1 = zničený, 10 = plně odpočatý — stejná škála jako v Hlavičce tréninku) — hodiny a odpočatost spolu nemusí souviset (7 hodin přerušovaného spánku může být horší než 6 hodin v kuse), takže je dobré sledovat obojí zvlášť. V grafu jsou hodiny jako sloupce (červená pod 6h, žlutá 6–7h, zelená 7h+) a odpočatost jako fialová přerušovaná čára navrch. Záznamy se sem zakládají i samy z Hlavičky tréninku (viz Hlavička) — a funguje to i opačně: když už je spánek pro dané datum zapsaný tady, Hlavička tréninku si ho (Usnul/Vstal, hodiny, odpočatost, poznámku) sama načte, ale jen do prázdných polí, nic ti nepřepíše.</p>
       <p class="help-p"><b>⏸️ Přerušení</b> — v záložce Zdraví. Zapíšeš tam období, kdy jsi necvičil — ať už plánovaná pauza, nebo nemoc/zranění. Jeden záznam je jedno období (Od–Do); "Do" nech prázdné, pokud pauza ještě trvá, appka to pak v seznamu zvýrazní jako "aktuálně". Typ (Plánovaná pauza/Nemoc/Zranění/Jiné) + volitelná poznámka. Hodí se to hlavně jako zpětný kontext, proč v Historii najednou vidíš mezeru — ať za pár měsíců nehádáš, jestli jsi jen líný, nebo jsi byl fakt nemocný.</p>
     </div></div>
 
@@ -1640,8 +1657,75 @@ function sleepDuration(from, to){
 function fmtHours(h){ return (h==null || isNaN(h)) ? "" : String(h).replace(".",","); }
 function parseHours(v){ const n = parseFloat(String(v).trim().replace(",",".")); return isNaN(n) ? null : n; }
 function sleepCalcInto(fromId, toId, hoursId){
+  const hEl = document.getElementById(hoursId);
+  if(hEl.dataset.src==="ring") return; // hodiny z prstenu (skutečně prospaný čas) se časem v posteli nepřepisují
   const d = sleepDuration(document.getElementById(fromId).value, document.getElementById(toId).value);
-  if(d!=null) document.getElementById(hoursId).value = fmtHours(d);
+  if(d!=null) hEl.value = fmtHours(d);
+}
+/* ---------- Data z prstenu (RingConn) ---------- */
+const RING_FIELDS = [ {id:"sleepHr",k:"hr"}, {id:"sleepHrv",k:"hrv"}, {id:"sleepEff",k:"eff"}, {id:"sleepTempDev",k:"tempDev"} ];
+/* Z textu screenshotu „Skóre spánku“ vytáhne hodnoty; tolerantní k chybám OCR a diakritice */
+function parseRingText(raw){
+  const t = String(raw||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/,/g,".");
+  const out = {}; let m;
+  if((m = t.match(/tep[^\d\n]{0,12}(\d{2,3})\s*bpm/))) out.hr = +m[1];
+  if((m = t.match(/(\d{1,2})\s*h(?:r|rs|od)?\.?\s*(\d{1,2})\s*min/))) out.hours = Math.round((+m[1] + +m[2]/60)*10)/10;
+  else if((m = t.match(/cas spanku[^\d\n]{0,6}(\d{1,2})\s*h/))) out.hours = +m[1];
+  if((m = t.match(/innost[^\d\n]{0,20}(\d{2,3})\s*%/))) out.eff = +m[1];
+  if((m = t.match(/hrv[^\d\n]{0,25}(\d{1,3})\s*ms/))) out.hrv = +m[1];
+  if((m = t.match(/(\d{2}\.\d{1,2})\s*°?\s*c?\s*\.?\s*vyv[a-z]*\s*([-+]?\d{1,2}\.\d{1,2})/))) { out.temp = +m[1]; out.tempDev = +m[2]; }
+  if((m = t.match(/probuzeni[^\d\n]{0,10}(\d{1,2})\s*%/))) out.awake = +m[1];
+  return out;
+}
+let tesseractLoad = null;
+function loadTesseract(){
+  if(window.Tesseract) return Promise.resolve();
+  if(tesseractLoad) return tesseractLoad;
+  tesseractLoad = new Promise((res,rej)=>{
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+    sc.onload = ()=> res(); sc.onerror = ()=>{ tesseractLoad = null; rej(new Error("Nepodařilo se načíst čtečku textu (jsi online?)")); };
+    document.head.appendChild(sc);
+  });
+  return tesseractLoad;
+}
+async function ringImportScreenshot(inputEl){
+  const file = inputEl.files && inputEl.files[0]; inputEl.value = "";
+  if(!file) return;
+  const st = document.getElementById("ringStatus");
+  st.textContent = "⏳ Čtu screenshot… (poprvé to trvá déle, stahuje se čtečka textu)";
+  try{
+    await loadTesseract();
+    const worker = await Tesseract.createWorker("eng");
+    const { data } = await worker.recognize(file);
+    await worker.terminate();
+    const r = parseRingText(data.text);
+    const found = [];
+    if(r.hr!=null){ document.getElementById("sleepHr").value = r.hr; found.push("tep "+r.hr); }
+    if(r.hrv!=null){ document.getElementById("sleepHrv").value = r.hrv; found.push("HRV "+r.hrv); }
+    if(r.eff!=null){ document.getElementById("sleepEff").value = r.eff; found.push("účinnost "+r.eff+" %"); }
+    if(r.tempDev!=null){ document.getElementById("sleepTempDev").value = fmtHours(r.tempDev); found.push("teplota "+fmtHours(r.tempDev)+" °C"); }
+    if(r.hours!=null){ const h = document.getElementById("sleepHours"); h.value = fmtHours(r.hours); h.dataset.src = "ring"; found.push("spánek "+fmtHours(r.hours)+" h"); }
+    st.textContent = found.length ? "✅ Načteno: "+found.join(" · ")+". Zkontroluj, doplň čas od–do a ulož." : "⚠️ Ve screenshotu jsem nic nenašel — je to obrazovka „Skóre spánku“? Hodnoty můžeš zapsat ručně.";
+  }catch(err){
+    st.textContent = "❌ "+(err.message||err)+" — hodnoty můžeš zapsat ručně.";
+  }
+}
+function openSleepQuick(){
+  switchTab("profile"); setProfileSubTab("sleep");
+  const today = new Date().toISOString().slice(0,10);
+  const d = document.getElementById("sleepDate"); if(d && !d.value) d.value = today;
+  const e = sleepLog.filter(x=>x.date===(d?d.value:today)).pop();
+  if(e) fillSleepFormFrom(e);
+  setTimeout(()=>{ const f = document.querySelector("#profileSubTab_sleep .bodylog-form"); if(f) f.scrollIntoView({behavior:"smooth", block:"start"}); }, 50);
+}
+function fillSleepFormFrom(e){
+  const set = (id,v)=>{ const el = document.getElementById(id); if(el && !el.value && v!=null && v!=="") el.value = v; };
+  if(e.from && e.to){ set("sleepFrom", e.from.replace(":","")); set("sleepTo", e.to.replace(":","")); }
+  set("sleepHours", e.hours!=null ? fmtHours(e.hours) : null);
+  set("sleepHr", e.hr); set("sleepHrv", e.hrv); set("sleepEff", e.eff);
+  set("sleepTempDev", e.tempDev!=null ? fmtHours(e.tempDev) : null);
+  set("sleepQuality", e.quality); set("sleepNote", e.note);
 }
 function clearSleepForm(){
   const f0 = document.getElementById("sleepFrom"); if(f0) f0.value = "";
@@ -1649,6 +1733,9 @@ function clearSleepForm(){
   const h = document.getElementById("sleepHours"); if(h) h.value = "";
   const q = document.getElementById("sleepQuality"); if(q) q.value = "";
   const n = document.getElementById("sleepNote"); if(n) n.value = "";
+  if(h) delete h.dataset.src;
+  RING_FIELDS.forEach(f=>{ const el = document.getElementById(f.id); if(el) el.value = ""; });
+  const rs = document.getElementById("ringStatus"); if(rs) rs.textContent = "Screenshot obrazovky „Skóre spánku“ z RingConn — appka z něj čísla přečte sama (obrázek nikam neodchází).";
   const d = document.getElementById("sleepDate"); if(d) d.value = new Date().toISOString().slice(0,10);
 }
 function addSleepEntry(){
@@ -1660,19 +1747,25 @@ function addSleepEntry(){
   if((fromRaw.trim()!=="" || toRaw.trim()!=="") && sleepDuration(fromRaw,toRaw)==null){ showToast("Čas od–do zadej např. 2230 a 0550", 3000); return; }
   let hours = parseHours(hoursRaw);
   if(hours==null) hours = sleepDuration(fromRaw,toRaw);
-  if(hours==null && quality==="" && !note.trim()){ showToast("Vyplň aspoň hodiny nebo kvalitu"); return; }
-  const entry = { id: Date.now(), date };
+  const ring = {};
+  RING_FIELDS.forEach(f=>{ const v = parseHours(document.getElementById(f.id).value); if(v!=null) ring[f.k] = v; });
+  if(hours==null && quality==="" && !note.trim() && !Object.keys(ring).length){ showToast("Vyplň aspoň hodiny nebo kvalitu"); return; }
+  // jeden záznam na den: pokud už pro datum existuje (třeba z hlavičky tréninku), doplní se
+  const existing = sleepLog.filter(x=>x.date===date).pop();
+  const entry = existing || { id: Date.now(), date };
   if(hours!=null) entry.hours = hours;
   if(sleepDuration(fromRaw,toRaw)!=null){ entry.from = storeHM(parseHM(fromRaw)); entry.to = storeHM(parseHM(toRaw)); }
   if(quality!=="") entry.quality = parseFloat(quality);
   if(note.trim()) entry.note = note.trim();
-  sleepLog.push(entry);
+  Object.assign(entry, ring);
+  if(Object.keys(ring).length) entry.ring = true;
+  if(!existing) sleepLog.push(entry);
   sortSleepLog();
   persistSleepLog();
   clearSleepForm();
   renderSleepList();
   renderSleepChart();
-  showToast("Záznam přidán");
+  showToast(existing ? "Spánek pro "+formatDateDisplay(date)+" doplněn" : "Spánek uložen");
 }
 let editingSleepId = null;
 function toggleSleepEdit(id){ editingSleepId = editingSleepId===id ? null : id; renderSleepList(); }
@@ -1686,6 +1779,7 @@ function saveSleepEdit(id){
     else { showToast("Čas od–do zadej např. 2230 a 0550", 3000); return; }
   }
   const hEl = document.getElementById("sleepEditHours_"+id); if(hEl){ const hv = parseHours(hEl.value); if(hv!=null) e.hours=hv; else delete e.hours; }
+  RING_FIELDS.forEach(f=>{ const el = document.getElementById("sleepEdit_"+f.k+"_"+id); if(el){ const v = parseHours(el.value); if(v!=null) e[f.k]=v; else delete e[f.k]; } });
   const qEl = document.getElementById("sleepEditQuality_"+id); if(qEl){ if(qEl.value!=="") e.quality=parseFloat(qEl.value); else delete e.quality; }
   const nEl = document.getElementById("sleepEditNote_"+id); if(nEl){ if(nEl.value.trim()) e.note=nEl.value.trim(); else delete e.note; }
   sortSleepLog();
@@ -1711,6 +1805,10 @@ function renderSleepList(){
     const parts = [];
     if(e.from && e.to) parts.push(fmtHM(parseHM(e.from))+"–"+fmtHM(parseHM(e.to)));
     if(e.hours!=null) parts.push(fmtHours(e.hours)+" h");
+    if(e.hr!=null) parts.push("tep "+e.hr);
+    if(e.hrv!=null) parts.push("HRV "+e.hrv);
+    if(e.eff!=null) parts.push(e.eff+" %");
+    if(e.tempDev!=null) parts.push((e.tempDev>0?"+":"")+fmtHours(e.tempDev)+" °C");
     if(e.quality!=null) parts.push("odpočatost "+e.quality+"/10");
     if(e.note) parts.push(e.note);
     const summary = parts.length ? parts.join(" · ") : "–";
@@ -1730,6 +1828,10 @@ function renderSleepList(){
           <div class="measure-field"><label>Usnul (od)</label><input type="text" inputmode="numeric" id="sleepEditFrom_${e.id}" value="${e.from? e.from.replace(':',''):''}" placeholder="2230" oninput="sleepCalcInto('sleepEditFrom_${e.id}','sleepEditTo_${e.id}','sleepEditHours_${e.id}')"></div>
           <div class="measure-field"><label>Vstal (do)</label><input type="text" inputmode="numeric" id="sleepEditTo_${e.id}" value="${e.to? e.to.replace(':',''):''}" placeholder="0550" oninput="sleepCalcInto('sleepEditFrom_${e.id}','sleepEditTo_${e.id}','sleepEditHours_${e.id}')"></div>
           <div class="measure-field"><label>Hodiny</label><input type="text" inputmode="decimal" id="sleepEditHours_${e.id}" value="${fmtHours(e.hours)}"></div>
+          <div class="measure-field"><label>Spánkový tep</label><input type="number" inputmode="numeric" id="sleepEdit_hr_${e.id}" value="${e.hr??''}"></div>
+          <div class="measure-field"><label>HRV (ms)</label><input type="number" inputmode="numeric" id="sleepEdit_hrv_${e.id}" value="${e.hrv??''}"></div>
+          <div class="measure-field"><label>Účinnost (%)</label><input type="number" inputmode="numeric" id="sleepEdit_eff_${e.id}" value="${e.eff??''}"></div>
+          <div class="measure-field"><label>Teplota – odchylka (°C)</label><input type="text" inputmode="decimal" id="sleepEdit_tempDev_${e.id}" value="${e.tempDev!=null?fmtHours(e.tempDev):''}"></div>
           <div class="measure-field"><label>Odpočatost (1 = zničený, 10 = odpočatý)</label><input type="number" step="1" min="1" max="10" inputmode="numeric" id="sleepEditQuality_${e.id}" value="${e.quality??''}"></div>
         </div>
         <div class="field" style="margin-top:8px"><label>Poznámka</label><input type="text" id="sleepEditNote_${e.id}" value="${e.note||''}"></div>
@@ -4080,7 +4182,7 @@ function importBackupFile(inputEl){
 /* ============================================================
    ÚVODNÍ OBRAZOVKA — dlaždice + uživatelské grafy
    ============================================================ */
-const APP_VERSION = "2026-11-16 · oprava spánku při změně data";
+const APP_VERSION = "2026-11-27 · spánek z prstenu";
 const HOME_KEY = "trenink_home_v1";
 const HOME_TILES = [
   { tab:"form",    ic:"✍️", t:"Zápis",      s:"Rozepsaný záznam" },
@@ -4134,6 +4236,15 @@ const HOME_WIDGETS = {
     if(e.length<2) return null;
     return { type:"line", data:{ labels:e.map(x=>x.date), datasets:[{ label:"Tempo (min/km)", data:e.map(x=>+x.realPace.toFixed(2)), borderColor:"#e5484d", backgroundColor:"#e5484d", tension:0.25 }] }, opts:chartBaseOptions("min/km") };
   }},
+  ringHrv:{ title:"HRV a spánkový tep", note:"Z prstenu, posledních 30 nocí. HRV nahoru a tep dolů = dobře zregenerováno.", build:()=>{
+    const s = [...sleepLog].filter(x=>x.date && (x.hrv!=null || x.hr!=null)).sort((a,b)=>(a.date||"").localeCompare(b.date||"")).slice(-30);
+    if(s.length<2) return null;
+    const o = chartBaseOptions("");
+    o.scales = Object.assign({}, o.scales||{}, { y1:{ position:"right", grid:{drawOnChartArea:false}, ticks:(o.scales&&o.scales.y&&o.scales.y.ticks)||{} } });
+    return { type:"line", data:{ labels:s.map(x=>formatDateDisplay(x.date)), datasets:[
+      { label:"HRV (ms)", data:s.map(x=>x.hrv??null), borderColor:"#7ed957", backgroundColor:"#7ed957", tension:0.25, spanGaps:true, yAxisID:"y" },
+      { label:"Spánkový tep", data:s.map(x=>x.hr??null), borderColor:"#e5484d", backgroundColor:"#e5484d", tension:0.25, spanGaps:true, yAxisID:"y1" } ] }, opts:o };
+  }},
   rest:{ title:"Odpočatost a spánek", note:"Z Profilu → Spánek, posledních 30 záznamů (10 = odpočatý).", build:()=>{
     const s = [...sleepLog].filter(x=>x.date && x.quality!=null).sort((a,b)=>(a.date||"").localeCompare(b.date||"")).slice(-30);
     if(s.length<2) return null;
@@ -4159,7 +4270,11 @@ function homeNewActivity(){ newRecord(); switchTab("form"); }
 function renderHome(){
   const tiles = document.getElementById("homeTiles"); if(!tiles) return;
   const nSaved = records.length;
+  const todayIso = new Date().toISOString().slice(0,10);
+  const sl = sleepLog.filter(x=>x.date===todayIso).pop();
+  const slSub = sl ? [sl.hours!=null?fmtHours(sl.hours)+" h":"", sl.hrv!=null?"HRV "+sl.hrv:"", sl.hr!=null?"tep "+sl.hr:""].filter(Boolean).join(" · ") || "zapsáno" : "Dnes ještě nezapsáno";
   tiles.innerHTML = `<button class="home-tile home-tile-new" onclick="homeNewActivity()"><span class="ic">＋</span><span><span class="t">Nová aktivita</span><span class="s">Začít čistý záznam</span></span></button>` +
+    `<button class="home-tile home-tile-sleep" style="grid-column:1 / -1" onclick="openSleepQuick()"><span class="ic">😴</span><span><span class="t">Spánek</span><span class="s">${sl ? "✅ "+slSub : slSub}</span></span></button>` +
     HOME_TILES.map(t=>`<button class="home-tile" onclick="switchTab('${t.tab}')"><span class="ic">${t.ic}</span><span><span class="t">${t.t}</span><span class="s">${t.count ? nSaved+" záznamů" : t.s}</span></span></button>`).join("");
   const vn = document.getElementById("appVersionNote"); if(vn) vn.textContent = "Verze appky: "+APP_VERSION;
   Object.values(homeChartInst).forEach(c=>{ try{ c.destroy(); }catch(e){} }); homeChartInst = {};
